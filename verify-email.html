@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Verify your email · BossD</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background:#F6F4FA; color:#1b1b1f; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:20px; }
+  .card { background:#fff; border-radius:18px; padding:32px 26px; max-width:380px; width:100%; text-align:center; box-shadow:0 6px 24px rgba(59,26,107,.12); }
+  h1 { font-size:22px; margin:0 0 10px; color:#3B1A6B; }
+  p { color:#555; font-size:15px; line-height:22px; margin:0 0 18px; }
+  button { background:#3B1A6B; color:#fff; border:0; border-radius:12px; padding:14px 22px; font-size:16px; font-weight:700; cursor:pointer; width:100%; }
+  button[disabled] { opacity:.6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="h">Verify your email</h1>
+  <p id="p">Tap the button to confirm this email address for your BossD account.</p>
+  <button id="b">Confirm my email</button>
+</div>
+<script>
+  var FUNCTIONS_URL = "https://idzntjlenfcygalpwygh.supabase.co/functions/v1";
+  var t = new URLSearchParams(location.search).get("t") || "";
+  var h = document.getElementById("h"), p = document.getElementById("p"), b = document.getElementById("b");
+  if (!t) { h.textContent = "This link isn't valid"; p.textContent = "Open the latest email from BossD and tap the button again."; b.style.display = "none"; }
+  b.onclick = function () {
+    b.disabled = true; b.textContent = "Confirming...";
+    fetch(FUNCTIONS_URL + "/verify-email", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: t }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (x.ok && x.j.ok) { h.textContent = "Email verified"; p.textContent = "Thank you. You can close this page and go back to BossD."; b.style.display = "none"; }
+        else { h.textContent = "We couldn't verify this"; p.textContent = (x.j && x.j.error) || "Please try again."; b.style.display = "none"; }
+      })
+      .catch(function () { b.disabled = false; b.textContent = "Confirm my email"; p.textContent = "Couldn't reach the server. Check your connection and try again."; });
+  };
+</script>
+</body>
+</html>
